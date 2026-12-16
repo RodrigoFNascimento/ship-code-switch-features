@@ -1,4 +1,4 @@
-# Deploy Is Not Release: feature flags without the flag debt
+# Deploy Is Not Release: turning features off without a deploy
 
 <!-- One-paragraph summary: the talk's takeaway, written for someone who never saw it. -->
 
