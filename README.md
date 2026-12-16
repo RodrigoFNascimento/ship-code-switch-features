@@ -1,9 +1,9 @@
-# Deploy Is Not Release: turning features off without a deploy
+# Ship Code, Switch Features
 
 <!-- One-paragraph summary: the talk's takeaway, written for someone who never saw it. -->
 
-**Read the article:** [English](https://rodrigofnascimento.github.io/deploy-is-not-release/en/) · [Português (BR)](https://rodrigofnascimento.github.io/deploy-is-not-release/pt-br/)
-**Slides (pt-BR):** [rodrigofnascimento.github.io/deploy-is-not-release/slides](https://rodrigofnascimento.github.io/deploy-is-not-release/slides/)
+**Read the article:** [English](https://rodrigofnascimento.github.io/ship-code-switch-features/en/) · [Português (BR)](https://rodrigofnascimento.github.io/ship-code-switch-features/pt-br/)
+**Slides (pt-BR):** [rodrigofnascimento.github.io/ship-code-switch-features/slides](https://rodrigofnascimento.github.io/ship-code-switch-features/slides/)
 
 ## Examples
 

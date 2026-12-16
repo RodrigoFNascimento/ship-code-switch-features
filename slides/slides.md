@@ -1,6 +1,6 @@
 ---
 theme: default
-title: "Deploy Is Not Release: turning features off without a deploy"
+title: "Ship Code, Switch Features"
 colorSchema: auto
 transition: slide-left
 routerMode: hash   # GitHub Pages has no SPA fallback: /slides/12 would 404, /slides/#/12 works
@@ -20,7 +20,7 @@ class: title-slide
   :initial="{ y: 30, opacity: 0 }"
   :enter="{ y: 0, opacity: 1, transition: { delay: 150 } }"
 >
-<h1>Deploy Is Not Release: turning features off without a deploy</h1>
+<h1>Ship Code, Switch Features</h1>
 </div>
 
 <p class="byline">Rodrigo Nascimento</p>

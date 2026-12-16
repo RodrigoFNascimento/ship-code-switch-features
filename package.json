@@ -1,5 +1,5 @@
 {
-  "name": "deploy-is-not-release",
+  "name": "ship-code-switch-features",
   "private": true,
   "workspaces": ["slides"],
   "scripts": {
