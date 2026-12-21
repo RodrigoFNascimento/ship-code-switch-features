@@ -9,7 +9,9 @@
 
 | Example | What it shows | Run |
 |---|---|---|
-<!-- | [01-name](examples/01-name) | the idea | `dotnet test examples/01-name/tests/Name.Tests` | -->
+| [01-hand-rolled-flag](examples/01-hand-rolled-flag) | A release flag and a kill switch on one endpoint, checked in one place | `dotnet test examples/01-hand-rolled-flag/tests/HandRolledFlag.Tests` |
+| [02-feature-management](examples/02-feature-management) | The same flag with Microsoft.FeatureManagement, switched while the app runs | `dotnet test examples/02-feature-management/tests/LibraryFlag.Tests` |
+| [03-flag-expiry](examples/03-flag-expiry) | A test that fails the build when a release flag outlives its removal date | `dotnet test examples/03-flag-expiry/tests/FlagExpiry.Tests` |
 
 Run everything:
 

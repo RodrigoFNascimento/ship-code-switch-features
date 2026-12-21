@@ -1,2 +1,23 @@
 <Solution>
+  <Folder Name="/01-hand-rolled-flag/" />
+  <Folder Name="/01-hand-rolled-flag/src/">
+    <Project Path="01-hand-rolled-flag/src/HandRolledFlag/HandRolledFlag.csproj" />
+  </Folder>
+  <Folder Name="/01-hand-rolled-flag/tests/">
+    <Project Path="01-hand-rolled-flag/tests/HandRolledFlag.Tests/HandRolledFlag.Tests.csproj" />
+  </Folder>
+  <Folder Name="/02-feature-management/" />
+  <Folder Name="/02-feature-management/src/">
+    <Project Path="02-feature-management/src/LibraryFlag/LibraryFlag.csproj" />
+  </Folder>
+  <Folder Name="/02-feature-management/tests/">
+    <Project Path="02-feature-management/tests/LibraryFlag.Tests/LibraryFlag.Tests.csproj" />
+  </Folder>
+  <Folder Name="/03-flag-expiry/" />
+  <Folder Name="/03-flag-expiry/src/">
+    <Project Path="03-flag-expiry/src/FlagExpiry/FlagExpiry.csproj" />
+  </Folder>
+  <Folder Name="/03-flag-expiry/tests/">
+    <Project Path="03-flag-expiry/tests/FlagExpiry.Tests/FlagExpiry.Tests.csproj" />
+  </Folder>
 </Solution>
