@@ -56,7 +56,8 @@ public interface IFeatureFlags
 The implementation reads .NET configuration on every call:
 
 ```csharp
-public bool IsEnabled(string flag) => configuration.GetValue($"Features:{flag}", defaultValue: false);
+public bool IsEnabled(string flag) =>
+    configuration.GetValue($"Features:{flag}", defaultValue: false);
 ```
 
 Two decisions matter here:

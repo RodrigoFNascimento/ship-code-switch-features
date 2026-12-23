@@ -10,25 +10,33 @@ public class PartnerOrdersTests
     [Fact]
     public async Task Released_endpoint_accepts_orders()
     {
-        Assert.Equal(HttpStatusCode.Accepted, await PostOrder(released: true, accepting: true));
+        var status = await PostOrder(released: true, accepting: true);
+
+        Assert.Equal(HttpStatusCode.Accepted, status);
     }
 
     [Fact]
     public async Task Unreleased_endpoint_looks_like_it_does_not_exist()
     {
-        Assert.Equal(HttpStatusCode.NotFound, await PostOrder(released: false, accepting: true));
+        var status = await PostOrder(released: false, accepting: true);
+
+        Assert.Equal(HttpStatusCode.NotFound, status);
     }
 
     [Fact]
     public async Task Kill_switch_makes_the_endpoint_temporarily_unavailable()
     {
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, await PostOrder(released: true, accepting: false));
+        var status = await PostOrder(released: true, accepting: false);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
     }
 
     [Fact]
     public async Task Unreleased_wins_over_the_kill_switch()
     {
-        Assert.Equal(HttpStatusCode.NotFound, await PostOrder(released: false, accepting: false));
+        var status = await PostOrder(released: false, accepting: false);
+
+        Assert.Equal(HttpStatusCode.NotFound, status);
     }
 
     [Fact]

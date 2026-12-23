@@ -16,7 +16,8 @@ public static class FeatureFlagGate
         app.Use(async (context, next) =>
         {
             var flags = context.RequestServices.GetRequiredService<IFeatureFlags>();
-            var required = context.GetEndpoint()?.Metadata.GetOrderedMetadata<RequiredFlag>() ?? [];
+            var endpoint = context.GetEndpoint();
+            var required = endpoint?.Metadata.GetOrderedMetadata<RequiredFlag>() ?? [];
 
             if (required.FirstOrDefault(flag => !flags.IsEnabled(flag.Name)) is { } off)
                 context.Response.StatusCode = off.StatusWhenOff;
