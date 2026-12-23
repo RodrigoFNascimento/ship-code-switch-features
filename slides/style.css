@@ -40,6 +40,9 @@ html.dark {
   margin-bottom: 1.5rem;
 }
 
+/* The default theme fades the paragraph after a title: too faint over a video call. */
+.slidev-layout h1 + p { opacity: 1; }
+
 .slidev-layout h3 {
   font-size: 1.1rem;
   font-weight: 600;
@@ -48,6 +51,7 @@ html.dark {
 }
 
 .slidev-layout ul { margin: 0; padding-left: 1.2em; }
+.slidev-layout ol { margin: 0; padding-left: 1.4em; }
 .slidev-layout li { margin: 0.35em 0; line-height: 1.4; }
 .slidev-layout em { color: var(--accent-2); font-style: normal; }
 
