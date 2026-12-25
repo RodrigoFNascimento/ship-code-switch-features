@@ -723,27 +723,26 @@ Se pedirem nomes: LaunchDarkly, Unleash, Azure App Configuration. Sem recomendar
 
 ---
 
-# Dá para entender às 23:40?
+# A tela precisa explicar a flag
 
-<div class="card">
+<p class="lead">São 23:40, e quem está de plantão nunca viu o código.</p>
 
-<p class="lead big"><b>Receber pedidos do parceiro</b> &nbsp; <em>● Ligada</em></p>
-
-<div class="grid grid-cols-[14rem_1fr] gap-y-3 mt-5">
-<div v-click="1">Se desligar</div><div v-click="1"><b>O parceiro recebe "tente mais tarde"</b></div>
-<div v-click="2">Quem responde por ela</div><div v-click="2"><b>Time de segurança</b></div>
-<div v-click="3">Última mudança</div><div v-click="3"><b>12 de março, 10:15, por Ana</b></div>
+<div class="card !mt-5">
+<div class="grid grid-cols-[19rem_1fr] gap-y-4">
+<div>O que esta flag controla?</div><div><b>Receber pedidos do parceiro</b><br>e não <code>PartnerOrdersAccepting</code></div>
+<div v-click="1">O que acontece se eu desligar?</div><div v-click="1"><b>O parceiro recebe "tente mais tarde"</b></div>
+<div v-click="2">Quem responde por ela?</div><div v-click="2"><b>Time de segurança</b></div>
+<div v-click="3">Quem mexeu por último?</div><div v-click="3"><b>Ana, 12 de março, 10:15</b></div>
+</div>
 </div>
 
-</div>
-
-<p v-click="4" class="lead !mt-8">A tela torna fácil desligar. Falta tornar <em>seguro</em>.</p>
+<p v-click="4" class="lead !mt-6">A tela torna fácil desligar. Falta tornar <em>seguro</em>.</p>
 
 <!--
-Pronta ou nossa, a tela precisa ser entendida por quem não escreveu o código. O nome em português claro, não "PartnerOrdersAccepting".
-[click] O que acontece se desligar.
-[click] Quem responde por ela.
-[click] Quem mudou por último, e quando.
+Pronta ou nossa, a tela é para quem está de plantão e nunca viu o código. Essa pessoa precisa decidir sozinha, às 23:40. A primeira pergunta: o que é isso? O nome em português claro, não o nome que está no código.
+[click] O que acontece se eu desligar?
+[click] Quem responde por ela?
+[click] Quem mexeu por último, e quando?
 [click] A tela torna fácil. Quatro coisas tornam seguro.
 -->
 
