@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ship Code, Switch Features · Rodrigo Nascimento</title>
-  <meta name="description" content="TODO: one-sentence summary of the talk.">
+  <meta name="description" content="How feature flags separate deploying code from releasing features: ship unfinished work safely, and turn an endpoint off in seconds. With .NET examples.">
   <link rel="alternate" hreflang="en" href="../en/">
   <link rel="alternate" hreflang="pt-BR" href="../pt-br/">
 
@@ -27,16 +27,149 @@
 <main>
   <header class="hero">
     <h1>Ship Code, Switch Features</h1>
-    <p class="lead">TODO: the takeaway in one sentence.</p>
+    <p class="lead">Merge a feature before it's ready, and turn it off in seconds when it goes wrong, without a deploy.</p>
     <div class="meta">
       <a class="btn" href="../slides/">▶ Slides (pt-BR)</a>
       <a class="btn ghost" href="https://github.com/RodrigoFNascimento/ship-code-switch-features">Code</a>
-      <span>· Dec 2026 · X min read</span>
+      <span>· Dec 2026 · 8 min read</span>
     </div>
   </header>
 
   <!-- content:start -->
-  <p>TODO: the article. See .claude/skills/talk/phases/5-article.md.</p>
+  <p>A new partner wants to send orders to your API. You build <code>POST /partner/orders</code> on a branch: validation, mapping, persistence, notifications. It takes two months. Then the contract isn't signed, so the branch waits two more.</p>
+  <p>Meanwhile <code>main</code> keeps moving. On merge day you get conflicts in files you never touched, a pull request nobody can properly review, and four months of work going out in a single deploy.</p>
+
+  <h2>The bigger the deploy, the bigger the damage</h2>
+  <p>Say that deploy also carries a login fix and a faster report. The partner endpoint breaks, so the whole deploy is rolled back, and the two changes that worked go with it. Anyone who branched from <code>main</code> in between now carries commits that no longer exist there.</p>
+  <p>Small deploys break less, and when one breaks, you know what broke. But that leaves a question: how do you ship half a feature?</p>
+
+  <h2>A setting gets you halfway</h2>
+  <p>The first answer is a <code>bool</code> in <code>appsettings.json</code>:</p>
+  <!-- snippet: 01-hand-rolled-flag/src/HandRolledFlag/appsettings.json -->
+  <p>With <code>PartnerOrdersReleased</code> set to <code>false</code>, the unfinished endpoint can be merged and deployed, switched off. The branch no longer has to wait. (The second value matters later.)</p>
+  <p>The trouble starts the day the contract is signed. The value travels with the code, so switching the endpoint on is another deploy. If something goes wrong, switching it off is one more.</p>
+  <p>It helps to separate two things that look alike in a settings file:</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Configuration</h3>
+      <p>Changes <strong>with the deploy</strong>. It describes the environment: SSL, a proxy, the database address.</p>
+    </div>
+    <div class="card accent">
+      <h3>Flag</h3>
+      <p>Changes <strong>while the app is running</strong>. It describes a decision: are we taking partner orders?</p>
+    </div>
+  </div>
+  <p>If a change <em>should</em> go through a deploy, it's configuration, and <code>appsettings.json</code> is the right home for it.</p>
+
+  <h2>Deploy is not release</h2>
+  <p>Deploying puts code on the servers. Releasing puts a feature in someone's hands. They are two decisions, and a flag lets you make them at two different moments.</p>
+  <p>Replay the story that way. Validation goes to <code>main</code> and to production in its own small deploy. Mapping, persistence and notifications follow, each one reviewed. All that time the flag is off, and the endpoint answers <code>404</code>, as if it didn't exist. When the contract is signed, someone turns the flag on and the next order gets a <code>202 Accepted</code>. There is no merge day.</p>
+  <p>A flag can't hide everything. A database change affects everyone, flag on or off, and so does a change to a public API contract. Each small deploy still has to be compatible with the one before it.</p>
+
+  <h2>One place checks the flags</h2>
+  <p>A flag needs very little code. This is one written by hand:</p>
+  <!-- snippet: 01-hand-rolled-flag/src/HandRolledFlag/FeatureFlags.cs#ConfigurationFeatureFlags -->
+  <p>Two choices matter here. The value is read on every request, so it can change while the app runs. And a flag nobody configured is off, so forgetting one never exposes a feature.</p>
+  <p>The endpoint only declares which flags it needs:</p>
+  <!-- snippet: 01-hand-rolled-flag/src/HandRolledFlag/PartnerOrders.cs#MapPartnerOrders -->
+  <p>A small middleware checks them before the endpoint runs, so the code that handles an order has no <code>if</code> about flags. Removing the flag later means deleting one line.</p>
+  <p>The switched-off path is a path too, and until release day it's the one running in production. It gets its own test:</p>
+  <!-- snippet: 01-hand-rolled-flag/tests/HandRolledFlag.Tests/PartnerOrdersTests.cs#Unreleased_endpoint_looks_like_it_does_not_exist -->
+  <p>In .NET you don't have to maintain this yourself. <a href="https://github.com/RodrigoFNascimento/ship-code-switch-features/tree/main/examples/02-feature-management"><code>Microsoft.FeatureManagement</code></a> replaces the middleware with <code>.WithFeatureGate(ReleaseFlag)</code>, and the idea stays the same.</p>
+
+  <h2>The value lives outside the deploy</h2>
+  <p>Reading the flag on every request only pays off if something can change it. That means keeping the value in a central store, such as a configuration service or a flag service:</p>
+  <figure class="diagram">
+    <pre class="mermaid">
+flowchart LR
+  person["Person&lt;br/&gt;decides"] --> screen["Screen&lt;br/&gt;switches it"]
+  screen --> store["Central store&lt;br/&gt;keeps the value"]
+  store --> app["App&lt;br/&gt;keeps a copy"]
+  app --> request["Request&lt;br/&gt;202 or 404"]
+  style store stroke:#7c9cff,stroke-width:3px
+    </pre>
+    <figcaption>The app doesn't know who changed the value, or from where.</figcaption>
+  </figure>
+  <p>The app keeps a copy so it doesn't cross the network on every request. The copy also helps when the store is down: the app can use the last value it knew, or fall back to a safe default. Choose which one in advance.</p>
+  <p>This test starts the app once and switches the flag twice. Each request sees the new value, with no restart and no deploy:</p>
+  <!-- snippet: 02-feature-management/tests/LibraryFlag.Tests/RuntimeSwitchTests.cs#Flag_changes_while_the_app_is_running -->
+  <p>Mobile apps have good reason to work this way: a new version waits for the store to approve it and for the user to update. Turning on a feature that's already installed waits for neither.</p>
+
+  <h2>Saturday, 23:40</h2>
+  <p>The endpoint is live and the partner is happy. Then, late one Saturday, thousands of fake orders start hitting <code>POST /partner/orders</code>. Rate limiting didn't stop them, and neither did the firewall. The only move left is to turn the endpoint off.</p>
+  <p>If the value ships with the code, that means waking a developer, a commit, a pipeline, approvals and a deploy, with the attack running the whole time. If it lives outside the deploy, it means flipping a flag.</p>
+  <p>That flag was in the code all along: <code>PartnerOrdersAccepting</code>, the second one on the endpoint. It's a <em>kill switch</em>, a flag whose only job is to turn something off in an emergency. The two look the same in code but live different lives:</p>
+  <table>
+    <thead><tr><th></th><th>Release flag</th><th>Kill switch</th></tr></thead>
+    <tbody>
+      <tr><td>Purpose</td><td>Hides what isn't ready</td><td>Turns it off in an emergency</td></tr>
+      <tr><td>Lifetime</td><td>Weeks, then it's deleted</td><td>As long as the endpoint</td></tr>
+      <tr><td>Who changes it</td><td>The team, at launch</td><td>Whoever handles the emergency</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Decide what “off” means before you need it</h2>
+  <p>When a feature is off, the API still has to answer something. There are at least four options:</p>
+  <ul>
+    <li><strong><code>404 Not Found</code>.</strong> Natural for something unreleased. In an attack it tells the attacker less, but callers may think the endpoint is gone for good.</li>
+    <li><strong><code>503 Service Unavailable</code>.</strong> Says it's temporary, and a <code>Retry-After</code> header can say when to come back. Monitoring sees it too.</li>
+    <li><strong>The old behaviour.</strong> When the flag guards a new version of something, “off” can mean the previous version answers. Callers notice nothing.</li>
+    <li><strong>A partial response.</strong> The endpoint answers without the part that's off.</li>
+  </ul>
+  <p>The example uses <code>404</code> for the release flag and <code>503</code> for the kill switch, but the choice can differ for every flag. Which would you want for your own API? It's an easier question on a weekday than on Saturday night.</p>
+
+  <h2>The switch doesn't need a developer</h2>
+  <p>Once the value lives outside the deploy, the person who turns the endpoint off can be whoever is on call in security. They open a screen, switch it off, and nobody phones a developer.</p>
+  <p>That screen can come with a flag service, usually with permissions and change history, though what's included varies by service and plan. It's one more service to pay for or host. Or it can be a small internal page of your own, which does only what you need but leaves login, permissions and history for you to build.</p>
+  <p>Either way, it has to make sense to someone who has never seen the code. For each flag, it should answer four questions:</p>
+  <ul>
+    <li>What does it control? “Receive partner orders”, not <code>PartnerOrdersAccepting</code>.</li>
+    <li>What happens if I turn it off?</li>
+    <li>Who is responsible for it?</li>
+    <li>Who changed it last, and when?</li>
+  </ul>
+
+  <h2>Four conditions make a flag safe</h2>
+  <p>A screen makes switching easy. These make it safe.</p>
+
+  <h3>1. Permissions and history</h3>
+  <p>Someone has to control who can change each flag, and every change has to be recorded. This isn't a way around deploy approvals. A flag gets its own approval, sized to what it can do: one authorised person to turn off an endpoint in an emergency, perhaps two for something riskier.</p>
+
+  <h3>2. One meaning, forever</h3>
+  <p>On August 1, 2012, the American brokerage Knight Capital deployed new trading code that reused an old flag. That flag used to turn on a function nobody had used since 2003, and the function's code was still there. One of the eight servers didn't get the new code, and nobody checked.</p>
+  <p>When the flag was turned on, that server ran the old function. In about 45 minutes it made more than 4 million trades, and Knight lost <strong>more than $460 million</strong>.<sup><a href="#ref-sec">[1]</a></sup></p>
+  <p>The incomplete deploy was half of the cause. The other half was a flag that changed meaning, and dead code nobody had deleted.</p>
+
+  <h3>3. A tested “off” path</h3>
+  <p>An emergency is a bad time to find out what the kill switch does. Test it like any other path.</p>
+
+  <h3>4. A removal date for release flags</h3>
+  <p>A release flag that stays after launch is dead code waiting for its own Saturday. So in this example it can't be declared without a date, while the kill switch, which is meant to stay, has an owner instead:</p>
+  <!-- snippet: 03-flag-expiry/src/FlagExpiry/Flags.cs#Flags -->
+  <p>A test then fails the build when a date has passed:</p>
+  <!-- snippet: 03-flag-expiry/tests/FlagExpiry.Tests/FlagExpiryTests.cs#No_release_flag_is_overdue -->
+  <p>Deleting the flag and moving the date are both fine. Either one is a decision somebody reviewed, not something everybody forgot.</p>
+
+  <h2>Not every change needs a flag</h2>
+  <p>Every flag costs something: one more path to test, one more thing to delete. Skip it when:</p>
+  <ul>
+    <li>the change fits in a short-lived branch;</li>
+    <li>the value only needs to change with a deploy;</li>
+    <li>deploying is already quick and cheap enough.</li>
+  </ul>
+  <p>“We don't need flags yet” is a valid answer.</p>
+
+  <p>For the partner endpoint, they were worth it. The feature never waited on a branch. It waited in <code>main</code>, switched off. And on Saturday, at 23:40, the phone didn't ring.</p>
+
+  <blockquote class="takeaway">Deployment ships code; flags control features. Keep them apart, and you can ship small before a feature is ready, and switch it off in seconds when it goes wrong.</blockquote>
+
+  <h2>References</h2>
+  <ol>
+    <li id="ref-sec">U.S. Securities and Exchange Commission, <a href="https://www.sec.gov/litigation/admin/2013/34-70694.pdf">In the Matter of Knight Capital Americas LLC</a>, Release No. 34-70694, October 16, 2013.</li>
+    <li>Microsoft, <a href="https://learn.microsoft.com/en-us/azure/azure-app-configuration/feature-management-dotnet-reference">.NET feature management</a>.</li>
+    <li>Pete Hodgson, <a href="https://martinfowler.com/articles/feature-toggles.html">Feature Toggles (aka Feature Flags)</a>, on the kinds of flags and how long each should live.</li>
+  </ol>
+  <p>All the code is in the <a href="https://github.com/RodrigoFNascimento/ship-code-switch-features/tree/main/examples">examples folder</a>, and each example has a tutorial in its README.</p>
   <!-- content:end -->
 </main>
 
