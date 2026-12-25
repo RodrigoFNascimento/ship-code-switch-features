@@ -26,7 +26,9 @@ class: title-slide
 <p class="byline">Rodrigo Nascimento</p>
 
 <!--
-Sem agenda e sem definição. Vai direto para a história.
+**Entregue código, controle funcionalidades.**
+
+Vou começar com uma história.
 -->
 
 ---
@@ -60,9 +62,17 @@ Quatro meses de `main` pela frente
 </div>
 
 <!--
-Um parceiro novo quer mandar pedidos. A gente cria o endpoint numa branch: validação, mapeamento, persistência, notificações. Dois meses de trabalho.
-[click] Ficou pronto. E aí espera, porque o contrato não foi assinado. Mais dois meses.
-[click] O contrato saiu. Agora é só fazer o merge.
+**A branch que esperou.**
+
+**Um parceiro novo vai mandar pedidos para a nossa API.**
+
+**Dois meses construindo `POST /partner/orders`.**
+
+Validação, mapeamento, persistência e notificações.
+
+[click] **Mais dois meses: pronto, esperando o contrato ser assinado.**
+
+[click] **Dia do merge: quatro meses de `main` pela frente.**
 -->
 
 ---
@@ -80,12 +90,19 @@ Um parceiro novo quer mandar pedidos. A gente cria o endpoint numa branch: valid
 <p v-click class="lead big !mt-8">Todo mundo aqui já teve uma branch assim.</p>
 
 <!--
-Enquanto a branch esperava, a main andou: dezenas de merges, uma classe renomeada, uma regra de validação nova.
-[click] Conflito em arquivo que você nem tocou.
-[click] Um pull request que ninguém consegue revisar de verdade.
-[click] E tudo sai em um deploy só.
-[click] Afirma, não pergunta.
-Transição: "E o merge nem é a parte que dá medo. A parte que dá medo é o deploy."
+**A `main` não esperou.**
+
+Foram dezenas de merges, uma classe renomeada, uma regra de validação nova.
+
+[click] **Conflito em arquivo que você nem tocou.**
+
+[click] **Um pull request que ninguém consegue revisar de verdade.**
+
+[click] **Quatro meses de trabalho em um deploy só.**
+
+[click] **Todo mundo aqui já teve uma branch assim.**
+
+E o merge nem é a parte que dá medo. A parte que dá medo é o deploy.
 -->
 
 ---
@@ -121,11 +138,19 @@ Transição: "E o merge nem é a parte que dá medo. A parte que dá medo é o d
 <p v-click="3" class="lead !mt-8">E quem criou uma branch a partir da <code>main</code> nesse meio-tempo<br>carrega commits que não existem mais lá.</p>
 
 <!--
-Quanto mais coisa sai junto, mais coisa pode quebrar junto. Em inglês chamam de "blast radius", o raio da explosão: o quanto é afetado quando algo dá errado.
-[click] O endpoint do parceiro quebrou.
-[click] O deploy inteiro volta. A correção no login e o relatório não tinham nada a ver, e voltam junto.
-[click] E quem criou uma branch a partir da main nesse meio-tempo ficou com commits que não existem mais lá.
-Falar em termos gerais.
+**Quanto maior o deploy, maior o estrago.**
+
+Em inglês, isso se chama "blast radius", o raio da explosão: tudo o que é afetado quando algo dá errado.
+
+**Um deploy, três mudanças: pedidos do parceiro, correção no login, relatório mais rápido.**
+
+[click] **Quebrou.**
+
+[click] **Volta junto. Volta junto.**
+
+O login e o relatório não tinham nada a ver com o problema.
+
+[click] **E quem criou uma branch a partir da `main` nesse meio-tempo carrega commits que não existem mais lá.**
 -->
 
 ---
@@ -139,9 +164,11 @@ class: title-slide
 <p v-click class="lead big !mt-6">Mas como entregar uma funcionalidade pela metade?</p>
 
 <!--
-Então a gente quer deploys pequenos.
-[click] Só que a funcionalidade não está pronta. Como é que se entrega metade?
-Deixa a pergunta no ar um instante.
+**Deploys pequenos quebram menos.**
+
+**E quando quebram, você sabe o que foi.**
+
+[click] **Mas como entregar uma funcionalidade pela metade?**
 -->
 
 ---
@@ -153,9 +180,15 @@ Deixa a pergunta no ar um instante.
 <p v-click class="lead big !mt-6">O código vai para produção <em>desligado</em>.</p>
 
 <!--
-A solução óbvia, e ela leva a gente longe. O outro valor do arquivo fica para depois.
-[click] PartnerOrdersReleased, false.
-[click] Dá para fazer o merge do endpoint pela metade, e ele vai para produção desligado. A branch não precisa mais esperar.
+**Um `bool` no `appsettings` já ajuda.**
+
+É a solução mais simples, e ela leva a gente longe.
+
+[click] `PartnerOrdersReleased`, false.
+
+[click] **O código vai para produção desligado.**
+
+A branch não precisa mais esperar: dá para fazer o merge do endpoint pela metade.
 -->
 
 ---
@@ -169,16 +202,16 @@ A solução óbvia, e ela leva a gente longe. O outro valor do arquivo fica para
 
 Ligar o endpoint
 
-<p v-click="1" class="lead">→ outro deploy</p>
+<p v-click="1" class="lead">é outro deploy</p>
 
 </div>
-<div class="card">
+<div v-click="2" class="card">
 
 ### Deu problema
 
 Desligar o endpoint
 
-<p v-click="2" class="lead">→ outro deploy</p>
+<p class="lead">é outro deploy</p>
 
 </div>
 </div>
@@ -186,10 +219,15 @@ Desligar o endpoint
 <p v-click="3" class="lead big !mt-8">O valor viaja <em>junto com o código</em>.</p>
 
 <!--
-Onde isso para de funcionar. O contrato foi assinado, hora de ligar.
-[click] É um deploy.
-[click] Deu problema, hora de desligar. Outro deploy.
-[click] Porque o arquivo com o valor vai junto com o código.
+**Só que ligar é um deploy.**
+
+**Contrato assinado: ligar o endpoint**
+
+[click] **é outro deploy.**
+
+[click] **Deu problema: desligar o endpoint é outro deploy.**
+
+[click] **O valor viaja junto com o código.**
 -->
 
 ---
@@ -217,14 +255,22 @@ Pedidos do parceiro: ligado ou desligado
 </div>
 </div>
 
-<p v-click class="lead big !mt-8">Se mudar <em>deve</em> passar por um deploy, é configuração.</p>
+<p v-click class="lead big !mt-8">Se a mudança <em>deve</em> passar por um deploy, é configuração.</p>
 
 <!--
-Configuração muda com o deploy. SSL, proxy: lidos uma vez, quando a aplicação sobe. Mudar isso deve mesmo passar por um deploy. É a ferramenta certa para isso.
-[click] Uma flag muda com a aplicação rodando. Ela não descreve o ambiente, ela descreve uma decisão.
-[click] Um jeito de separar as duas.
-Sem julgamento sobre como fazemos hoje.
-Transição: "E se o valor não viajasse junto com o código?"
+**Configuração ou flag?**
+
+**Configuração muda com o deploy: SSL, proxy, endereço do banco.**
+
+Ela descreve o ambiente. Para isso, o `appsettings` é a ferramenta certa.
+
+[click] **Flag muda com a aplicação rodando. Pedidos do parceiro: ligado ou desligado.**
+
+Ela descreve uma decisão.
+
+[click] **Se a mudança deve passar por um deploy, é configuração.**
+
+E se o valor não viajasse junto com o código?
 -->
 
 ---
@@ -251,10 +297,13 @@ Colocar a **funcionalidade** na mão de quem usa
 </div>
 
 <!--
-Devagar. Pausa depois da frase.
-[click] Deploy é colocar código nos servidores.
-[click] Release é colocar a funcionalidade na mão de quem usa.
-São duas decisões, e podem acontecer em dois momentos.
+**Deploy não é release.**
+
+[click] **Deploy: colocar o código nos servidores.**
+
+[click] **Release: colocar a funcionalidade na mão de quem usa.**
+
+São duas decisões, e elas podem acontecer em momentos diferentes.
 -->
 
 ---
@@ -307,10 +356,21 @@ Liga a flag
 <p v-click="3" class="lead big !mt-6">Não existe dia do merge.</p>
 
 <!--
-A mesma história do começo, de outro jeito. A primeira parte, a validação, entra na main e vai para produção. A flag está desligada: quem chamar o endpoint recebe 404, como se ele não existisse.
-[click] As outras partes, do mesmo jeito. Cada uma pequena, cada uma revisada, cada uma em produção.
-[click] O contrato foi assinado. Alguém liga a flag, e o endpoint passa a responder 202: pedido aceito. Nenhum deploy.
-[click] Não existe dia do merge.
+**A mesma funcionalidade, em partes.**
+
+**Deploy 1: validação.**
+
+**Flag desligada: responde `404`, como se não existisse.**
+
+[click] **Deploy 2: mapeamento. Deploy 3: persistência. Deploy 4: notificações.**
+
+Cada parte é pequena, revisada, e já está em produção.
+
+[click] **Contrato: liga a flag. Ligada: `202`.**
+
+202 quer dizer pedido aceito. E ninguém fez deploy para isso.
+
+[click] **Não existe dia do merge.**
 -->
 
 ---
@@ -337,9 +397,13 @@ Quem já usa a API não pode quebrar
 <p v-click class="lead big !mt-8">Cada deploy precisa ser <em>compatível com o anterior</em>.</p>
 
 <!--
-Uma ressalva rápida, para quem já pensou nisso. Mudança de banco não fica atrás de flag: a tabela muda para todo mundo.
-[click] E o contrato público da API também não.
-[click] Então cada deploy pequeno continua precisando ser compatível com o anterior.
+**O que a flag não esconde.**
+
+**Banco de dados: a tabela muda para todo mundo, com a flag ligada ou não.**
+
+[click] **Contrato da API: quem já usa a API não pode quebrar.**
+
+[click] **Cada deploy precisa ser compatível com o anterior.**
 -->
 
 ---
@@ -359,10 +423,19 @@ Uma ressalva rápida, para quem já pensou nisso. Mudança de banco não fica at
 </div>
 
 <!--
-Uma flag feita à mão, sem biblioteca. A aplicação só sabe fazer uma pergunta: essa flag está ligada?
-[click] A resposta vem da configuração do .NET.
-[click] O detalhe que importa: lê de novo a cada requisição. Se guardasse o valor num campo, só mudaria reiniciando.
-[click] E flag que ninguém configurou está desligada. Esquecer uma flag nunca expõe uma funcionalidade.
+**Uma pergunta, a cada requisição.**
+
+**"Essa flag está ligada?"**
+
+Aqui é uma flag feita à mão, sem biblioteca. Essa interface é tudo o que a aplicação conhece.
+
+[click] **A resposta vem da configuração:**
+
+É a configuração do próprio .NET.
+
+[click] O valor é lido de novo a cada requisição. Se ele ficasse guardado num campo, só mudaria reiniciando a aplicação.
+
+[click] Uma flag que ninguém configurou está desligada. Esquecer uma flag nunca expõe uma funcionalidade.
 -->
 
 ---
@@ -374,9 +447,13 @@ Uma flag feita à mão, sem biblioteca. A aplicação só sabe fazer uma pergunt
 <p v-click class="lead big !mt-8">Nenhum <code>if</code> no código do pedido.<br>Tirar a flag do endpoint é <em>apagar uma linha</em>.</p>
 
 <!--
-Aqui o endpoint.
-[click] A flag de release: desligada, responde 404. A outra linha a gente vai precisar no sábado.
-[click] O método que trata o pedido não sabe que flags existem. E no dia de tirar a flag daqui, é uma linha.
+**O endpoint só diz de qual flag precisa.**
+
+[click] Esta é a flag de release. Desligada, o endpoint responde 404. A linha de baixo a gente vai usar daqui a pouco, no sábado.
+
+[click] **Nenhum `if` no código do pedido.**
+
+**Tirar a flag do endpoint é apagar uma linha.**
 -->
 
 ---
@@ -386,11 +463,15 @@ Aqui o endpoint.
 <<< @/../examples/01-hand-rolled-flag/src/HandRolledFlag/FeatureFlagGate.cs#UseFeatureFlags cs {all|5-6|8-9|10-11}
 
 <!--
-O porteiro: roda antes do endpoint, em toda requisição.
-[click] Quais flags este endpoint exige?
-[click] Alguma está desligada? Responde com o status dela, e acabou.
-[click] Todas ligadas: a requisição segue.
-Se perguntarem por que não um endpoint filter: ele roda depois de ler o corpo. Com JSON inválido, o endpoint desligado responderia 400 e mostraria que existe.
+**Um lugar só confere as flags.**
+
+É como um porteiro: roda antes do endpoint, em toda requisição.
+
+[click] Primeiro, ele vê quais flags este endpoint exige.
+
+[click] Se alguma está desligada, responde com o status dela, e a requisição para aqui.
+
+[click] Se todas estão ligadas, a requisição segue.
 -->
 
 ---
@@ -406,8 +487,11 @@ Se perguntarem por que não um endpoint filter: ele roda depois de ler o corpo. 
 </div>
 
 <!--
+**Teste também com a flag desligada.**
+
 Com a flag ligada, o pedido é aceito.
-[click] E com ela desligada, 404. Esse teste é tão importante quanto o outro: desligado é o que roda em produção até o dia do release.
+
+[click] Com ela desligada, 404. Esse teste é tão importante quanto o outro: até o dia do release, desligada é o que roda em produção.
 -->
 
 ---
@@ -422,10 +506,15 @@ Com a flag ligada, o pedido é aceito.
 <p v-click class="lead !mt-8"><code>Microsoft.FeatureManagement</code> substitui o nosso porteiro.<br>A ideia não muda: uma flag, conferida em um lugar só.</p>
 
 <!--
-O nosso, feito à mão.
-[click] E com a biblioteca da Microsoft. Sem a segunda flag, para o exemplo ficar menor.
-[click] Ela substitui o código que a gente acabou de ver. Nada de novo na ideia.
-Se o tempo estiver curto, encurtar aqui e no próximo slide, nunca nos testes.
+**A biblioteca da Microsoft faz o mesmo.**
+
+Este é o nosso, feito à mão.
+
+[click] E este usa a biblioteca. O exemplo ficou só com a flag de release, para ser menor.
+
+[click] **`Microsoft.FeatureManagement` substitui o nosso porteiro.**
+
+**A ideia não muda: uma flag, conferida em um lugar só.**
 -->
 
 ---
@@ -435,11 +524,17 @@ Se o tempo estiver curto, encurtar aqui e no próximo slide, nunca nos testes.
 <<< @/../examples/02-feature-management/tests/LibraryFlag.Tests/RuntimeSwitchTests.cs#Flag_changes_while_the_app_is_running cs {4-6|8|10-11|13-14}
 
 <!--
-O teste que mais importa hoje. A aplicação sobe uma vez só.
-[click] Flag desligada: 404.
-[click] Liga a flag. A próxima requisição já é aceita.
+**A flag muda sem reiniciar a aplicação.**
+
+Neste teste, a aplicação sobe uma vez só.
+
+[click] A flag começa desligada: 404.
+
+[click] Liga a flag, e a próxima requisição já é aceita.
+
 [click] Desliga, e volta para 404. Sem reiniciar e sem deploy.
-Quem torna isso possível não é a biblioteca. O feito à mão também lê o valor toda vez. O que importa é onde o valor mora.
+
+O feito à mão também lê o valor toda vez. O que importa é onde o valor mora.
 -->
 
 ---
@@ -488,15 +583,28 @@ Guarda uma cópia
 </div>
 </div>
 
-<p v-click="5" class="lead !mt-10"><b>E se a central cair?</b> A aplicação usa o último valor que conhece,<br>ou um padrão seguro. Decida qual antes.</p>
+<p v-click="5" class="lead !mt-10"><b>E se a central cair?</b> A aplicação usa o último valor que conhece,<br>ou um padrão seguro. Decida antes qual dos dois.</p>
 
 <!--
-Uma pessoa decide.
-[click] Muda numa tela. Já volto nela.
-[click] A tela grava numa central: um serviço de configuração ou de flags. É aqui que o valor mora, fora do deploy.
-[click] A aplicação busca o valor e guarda uma cópia, para não perguntar pela rede a cada requisição.
-[click] E a próxima requisição já responde diferente. A aplicação não sabe quem mudou o valor, nem de onde.
-[click] E se a central cair? Último valor conhecido ou padrão seguro. É uma decisão para tomar antes.
+**O valor da flag mora fora do deploy.**
+
+**Pessoa: decide.**
+
+[click] **Tela: liga e desliga.**
+
+[click] **Central: guarda o valor.**
+
+A central é um serviço de configuração, ou um serviço de flags.
+
+[click] **Aplicação: guarda uma cópia.**
+
+Assim ela não precisa perguntar pela rede a cada requisição.
+
+[click] **Requisição: `202` ou `404`.**
+
+A aplicação não sabe quem mudou o valor, nem de onde.
+
+[click] **E se a central cair? A aplicação usa o último valor que conhece, ou um padrão seguro. Decida antes qual dos dois.**
 -->
 
 ---
@@ -505,12 +613,16 @@ class: title-slide
 
 # Apps de celular<br>fazem isso <span class="accent">há anos</span>.
 
-<p class="lead big">Uma versão nova depende da loja e de o usuário atualizar.<br>Ligar uma funcionalidade não precisa depender.</p>
+<p class="lead big">Versão nova: a loja aprova, o usuário atualiza.<br>Funcionalidade nova: <em>é só ligar</em>.</p>
 
 <!--
-Isso não é novidade. A funcionalidade vai desligada, liga quando o negócio pede, desliga quando algo quebra.
-Dá para citar o pessoal de mobile em voz alta.
-Transição: "Então o endpoint foi para o ar. O parceiro está feliz. Até que, num sábado..."
+**Apps de celular fazem isso há anos.**
+
+**Versão nova: a loja aprova, o usuário atualiza.**
+
+**Funcionalidade nova: é só ligar.**
+
+Então o nosso endpoint foi para o ar, e o parceiro está feliz. Até que chega um sábado.
 -->
 
 ---
@@ -526,10 +638,13 @@ class: title-slide
 <p v-click class="lead big">Só resta <em>desligar o endpoint</em>.</p>
 
 <!--
-Muda o ritmo: é uma história de novo.
-[click] Alguém está inundando o endpoint do parceiro com pedidos falsos.
-O rate limiting, que é um limite de requisições por cliente, não segurou. O firewall também não.
-[click] Só resta desligar.
+**Sábado, 23:40.**
+
+[click] **Milhares de pedidos falsos em `POST /partner/orders`.**
+
+O limite de requisições por cliente não segurou. O firewall também não.
+
+[click] **Só resta desligar o endpoint.**
 -->
 
 ---
@@ -562,13 +677,23 @@ O rate limiting, que é um limite de requisições por cliente, não segurou. O 
 </div>
 
 <!--
-Com o valor viajando junto com o código:
-[click] acorda um desenvolvedor,
-[click] commit,
-[click] pipeline,
-[click] aprovações,
-[click] deploy. E cada minuto disso é um minuto de ataque.
-[click] Com o valor fora do deploy: desliga a flag.
+**Quem consegue desligar o endpoint?**
+
+**Valor junto com o código:**
+
+[click] **Acordar um desenvolvedor.**
+
+[click] **Commit.**
+
+[click] **Pipeline.**
+
+[click] **Aprovações.**
+
+[click] **Deploy.**
+
+E cada minuto disso é mais um minuto de ataque.
+
+[click] **Valor fora do deploy: desligar a flag.**
 -->
 
 ---
@@ -580,9 +705,13 @@ Com o valor viajando junto com o código:
 <p v-click class="lead big !mt-8"><em>Kill switch</em>: desliga na hora, sem deploy.</p>
 
 <!--
-Lembram desse código? A linha que eu pulei.
-[click] A segunda flag. Desligada, o endpoint responde 503: existe, mas não agora.
-[click] Isso é um kill switch, um botão de emergência.
+**O botão de emergência já estava lá.**
+
+É o mesmo código de antes.
+
+[click] Esta é a segunda flag. Desligada, o endpoint responde 503: ele existe, mas agora não.
+
+[click] **Kill switch: desliga na hora, sem deploy.**
 -->
 
 ---
@@ -617,10 +746,15 @@ Quem muda: quem está cuidando da emergência
 <p v-click class="lead !mt-8">Também existem flags de <b>experimento</b> (qual versão funciona melhor?)<br>e de <b>permissão</b> (quem pode usar?).</p>
 
 <!--
-A flag de release escondeu o endpoint. Vive semanas, e depois do lançamento é apagada.
-[click] O kill switch vive enquanto o endpoint viver.
-Tempos de vida diferentes, pessoas diferentes. Por isso, cuidados diferentes.
-[click] Existem outros dois tipos: experimento e permissão. Ficam para outro dia.
+**Duas flags, duas vidas.**
+
+**Flag de release: esconde o que não está pronto. Vive semanas e depois é apagada. Quem muda: o time, no lançamento.**
+
+[click] **Kill switch: desliga numa emergência. Vive enquanto o endpoint viver. Quem muda: quem está cuidando da emergência.**
+
+Por isso, cada uma pede um cuidado diferente.
+
+[click] **Também existem flags de experimento (qual versão funciona melhor?) e de permissão (quem pode usar?).**
 -->
 
 ---
@@ -661,13 +795,27 @@ Responde sem a parte desligada.
 <p v-click class="lead big !mt-6">Qual você prefere? Decida <em>antes do sábado</em>.</p>
 
 <!--
-Quatro opções, sem certo ou errado. 404: natural para o que ainda não foi lançado. Num ataque, conta menos ao atacante, mas quem chama pode achar que é definitivo, e o monitoramento não vê nada de errado.
-[click] 503: diz que é temporário. Com o cabeçalho Retry-After, diz até quando tentar de novo. E o monitoramento vê.
-[click] Voltar ao comportamento antigo: quando a flag protege uma versão nova de algo que já existia.
-[click] Resposta parcial: responde sem um campo, ou com dados guardados em cache.
-[click] Qual combina com as nossas APIs? Dá para decidir flag por flag, mas antes de precisar.
-Silêncio curto. Deixar pensarem.
-Transição: "Eu falei em desligar a flag. Mas de quem é a mão?"
+**Desligada, o que a API responde?**
+
+São quatro opções, e nenhuma é a certa para tudo.
+
+**404: não existe. Conta menos ao atacante. Parece definitivo.**
+
+É natural para o que ainda não foi lançado. Numa emergência, quem chama pode achar que o endpoint acabou.
+
+[click] **503: agora não. Avisa que é temporário. O monitoramento vê.**
+
+Dá para dizer até quando tentar de novo, com o cabeçalho `Retry-After`.
+
+[click] **O comportamento antigo: a versão anterior responde. Ninguém percebe.**
+
+Funciona quando a flag protege uma versão nova de algo que já existia.
+
+[click] **Uma resposta parcial: responde sem a parte desligada.**
+
+[click] **Qual você prefere? Decida antes do sábado.**
+
+E a escolha pode ser diferente para cada flag.
 -->
 
 ---
@@ -681,9 +829,13 @@ class: title-slide
 <p v-click class="lead big">E ninguém liga para o desenvolvedor.</p>
 
 <!--
-A mesma noite, imaginando que essa tela existe. Quem está de plantão na segurança abre a tela e desliga. Segundos.
-[click] E ninguém liga para o desenvolvedor.
-Falar como possibilidade, não como plano.
+**Sábado, 23:41.**
+
+**A segurança desliga o endpoint por uma tela.**
+
+Imaginem que essa tela existe. Quem está de plantão abre, desliga, e pronto: segundos.
+
+[click] **E ninguém liga para o desenvolvedor.**
 -->
 
 ---
@@ -716,9 +868,21 @@ Uma página interna que grava na central
 </div>
 
 <!--
-Dois caminhos, cada um com o seu custo. Pronta: serviços de flags já vêm com a tela, e costumam ter permissões e histórico. O que vem exatamente varia de serviço para serviço, e de plano para plano. É mais um serviço para pagar ou hospedar.
-Se pedirem nomes: LaunchDarkly, Unleash, Azure App Configuration. Sem recomendar nenhum.
-[click] Ou a nossa: uma página interna pequena. Só o que a gente precisa, mas login, permissões e histórico a gente constrói.
+**De onde vem essa tela?**
+
+**Pronta: vem com um serviço de flags.**
+
+**Costuma ter permissões e histórico.**
+
+**Mais um serviço para pagar ou hospedar.**
+
+O que vem incluído varia de serviço para serviço, e de plano para plano.
+
+[click] **Nossa: uma página interna que grava na central.**
+
+**Só o que a gente precisa.**
+
+**Login, permissões e histórico por nossa conta.**
 -->
 
 ---
@@ -739,11 +903,19 @@ Se pedirem nomes: LaunchDarkly, Unleash, Azure App Configuration. Sem recomendar
 <p v-click="4" class="lead !mt-6">A tela torna fácil desligar. Falta tornar <em>seguro</em>.</p>
 
 <!--
-Pronta ou nossa, a tela é para quem está de plantão e nunca viu o código. Essa pessoa precisa decidir sozinha, às 23:40. A primeira pergunta: o que é isso? O nome em português claro, não o nome que está no código.
-[click] O que acontece se eu desligar?
-[click] Quem responde por ela?
-[click] Quem mexeu por último, e quando?
-[click] A tela torna fácil. Quatro coisas tornam seguro.
+**A tela precisa explicar a flag.**
+
+**São 23:40, e quem está de plantão nunca viu o código.**
+
+**O que esta flag controla? Receber pedidos do parceiro, e não `PartnerOrdersAccepting`.**
+
+[click] **O que acontece se eu desligar? O parceiro recebe "tente mais tarde".**
+
+[click] **Quem responde por ela? Time de segurança.**
+
+[click] **Quem mexeu por último? Ana, 12 de março, 10:15.**
+
+[click] **A tela torna fácil desligar. Falta tornar seguro.**
 -->
 
 ---
@@ -760,10 +932,19 @@ Pronta ou nossa, a tela é para quem está de plantão e nunca viu o código. Es
 </v-clicks>
 
 <!--
-[click] Quem pode mudar o quê, e quem mudou, quando.
-[click] Cada flag significa uma coisa só, para sempre. Já conto uma história sobre isso.
-[click] O caminho desligado é testado. A gente viu os testes.
-[click] E a flag de release tem data para sair.
+**Quatro condições para uma flag segura.**
+
+[click] **Permissão e histórico: quem pode mudar, quem mudou.**
+
+[click] **Um significado só, para sempre.**
+
+Daqui a pouco eu conto uma história sobre isso.
+
+[click] **O caminho desligado é testado.**
+
+São os testes que a gente viu agora há pouco.
+
+[click] **Flag de release tem data para sair.**
 -->
 
 ---
@@ -777,8 +958,13 @@ class: title-slide
 <p v-click class="lead big">Não: a flag tem a <em>aprovação dela</em>,<br>do tamanho do que ela consegue fazer.</p>
 
 <!--
-A pergunta que alguém está pensando.
-[click] Não. Mudar uma flag tem a própria aprovação, do tamanho do que ela faz. Desligar um endpoint numa emergência: uma pessoa autorizada, e fica registrado. Algo mais arriscado: duas pessoas.
+**Permissão e histórico.**
+
+**"Isso não é um jeito de fugir da aprovação do deploy?"**
+
+[click] **Não: a flag tem a aprovação dela, do tamanho do que ela consegue fazer.**
+
+Para desligar um endpoint numa emergência, basta uma pessoa autorizada, e fica registrado. Para algo mais arriscado, podem ser duas pessoas.
 -->
 
 ---
@@ -797,11 +983,21 @@ A pergunta que alguém está pensando.
 </v-clicks>
 
 <!--
-Uma história real, documentada pela SEC, o órgão que fiscaliza o mercado financeiro dos Estados Unidos.
-[click] Eles fazem deploy de código novo, que reaproveita uma flag antiga.
-[click] Essa flag ligava uma função sem uso desde 2003. O código dela ainda estava lá.
-[click] O deploy era manual. Um dos oito servidores ficou sem o código novo, e ninguém conferiu.
-[click] Ligam a flag. Em sete servidores, ela quer dizer a coisa nova. No oitavo, a coisa antiga.
+**Uma flag antiga ganhou outro significado.**
+
+**Knight Capital, corretora americana, 1º de agosto de 2012.**
+
+É uma história real, documentada pela SEC, o órgão que fiscaliza o mercado financeiro dos Estados Unidos.
+
+[click] **Código novo reaproveita uma flag antiga.**
+
+[click] **O código antigo dela, sem uso desde 2003, ainda estava lá.**
+
+[click] **Um dos oito servidores fica sem o código novo.**
+
+O deploy era manual, e ninguém conferiu.
+
+[click] **A flag é ligada. Naquele servidor, ela quer dizer a coisa antiga.**
 -->
 
 ---
@@ -837,11 +1033,15 @@ class: title-slide
 <p class="byline">Fonte: SEC, Release No. 34-70694, 2013. Valores aproximados.</p>
 
 <!--
-Devagar. Deixar cada número assentar.
-Cerca de 45 minutos.
-[click] Mais de 4 milhões de operações.
-[click] Mais de 460 milhões de dólares.
-[click] Sendo honesto: o deploy incompleto foi metade da causa. A nossa metade é esta: uma flag que mudou de significado, e um código morto que ninguém apagou.
+**45 min até parar.**
+
+[click] **4 milhões de operações.**
+
+[click] **US$ 460 mi de prejuízo.**
+
+[click] **Uma flag que mudou de significado. Um código morto que ninguém apagou.**
+
+O deploy incompleto foi metade da causa. Esta é a outra metade.
 -->
 
 ---
@@ -851,9 +1051,13 @@ Cerca de 45 minutos.
 <<< @/../examples/03-flag-expiry/src/FlagExpiry/Flags.cs#Flags cs {all|6|7}
 
 <!--
-Como não deixar uma flag esquecida. Todas ficam numa lista só.
-[click] Flag de release tem RemoveBy, a data para sair. Sem a data, o código nem compila.
-[click] O kill switch não tem data, porque ele fica. Tem um dono.
+**Flag de release nasce com data para sair.**
+
+Todas as flags ficam numa lista só.
+
+[click] A flag de release tem `RemoveBy`, a data para sair. Sem a data, o código nem compila.
+
+[click] O kill switch não tem data, porque ele fica. O que ele tem é um dono.
 -->
 
 ---
@@ -862,11 +1066,16 @@ Como não deixar uma flag esquecida. Todas ficam numa lista só.
 
 <<< @/../examples/03-flag-expiry/tests/FlagExpiry.Tests/FlagExpiryTests.cs#No_release_flag_is_overdue cs
 
-<p v-click class="lead big !mt-8">Apagar a flag ou mudar a data: vira uma <em>decisão revisada</em>,<br>não um esquecimento.</p>
+<p v-click class="lead big !mt-8">Apagar a flag ou mudar a data é uma <em>decisão revisada</em>,<br>não um esquecimento.</p>
 
 <!--
-Um teste procura flags de release vencidas. Achou, o build falha.
-[click] E aí o time tem duas saídas: apagar a flag, ou mudar a data num commit que alguém revisa. As duas valem.
+**Passou da data? O build falha.**
+
+Este teste procura flags de release vencidas.
+
+[click] **Apagar a flag ou mudar a data é uma decisão revisada, não um esquecimento.**
+
+As duas saídas valem.
 -->
 
 ---
@@ -878,7 +1087,7 @@ Um teste procura flags de release vencidas. Achou, o build falha.
 <v-clicks>
 
 - A mudança cabe em uma **branch curta**
-- O valor só muda **com um deploy mesmo**
+- O valor só precisa mudar **com um deploy**
 - O deploy já é **rápido e barato o bastante**
 
 </v-clicks>
@@ -886,12 +1095,23 @@ Um teste procura flags de release vencidas. Achou, o build falha.
 <p v-click class="lead big !mt-8">"Ainda não precisamos de flags" é uma resposta <em>válida</em>.</p>
 
 <!--
-Mudando de assunto: chega de data para sair. Agora, quando nem criar a flag. Toda flag tem custo: mais um caminho para testar, mais uma coisa para apagar.
-[click] A mudança cabe numa branch de um ou dois dias? Não precisa.
-[click] SSL, proxy: configuração. Não precisa.
-[click] Se fazer deploy já é rápido e barato, talvez não precise.
-[click] "Ainda não precisamos de flags" é uma resposta válida.
-Transição: "Então vamos voltar para onde a gente começou."
+**Nem toda mudança precisa de uma flag.**
+
+Toda flag tem um custo: mais um caminho para testar, mais uma coisa para apagar.
+
+**Dispense a flag quando:**
+
+[click] **A mudança cabe em uma branch curta.**
+
+Um ou dois dias, por exemplo.
+
+[click] **O valor só precisa mudar com um deploy.**
+
+É o caso do SSL e do proxy.
+
+[click] **O deploy já é rápido e barato o bastante.**
+
+[click] **"Ainda não precisamos de flags" é uma resposta válida.**
 -->
 
 ---
@@ -918,8 +1138,11 @@ O telefone **não tocou**.
 </div>
 
 <!--
-O endpoint do parceiro não esperou o contrato numa branch. Esperou na main, desligado.
-[click] E no sábado, às 23:40, o telefone não tocou.
+**As duas histórias, de novo.**
+
+**A funcionalidade não esperou em uma branch. Esperou na `main`, desligada.**
+
+[click] **Sábado, 23:40: o telefone não tocou.**
 -->
 
 ---
@@ -931,9 +1154,9 @@ class: title-slide
 <p v-click class="lead big">Entregue em partes pequenas, antes de ficar pronto.<br>Desligue em segundos, quando der errado.</p>
 
 <!--
-A mensagem final. Devagar.
-[click] Separando os dois, dá para entregar em partes pequenas antes de ficar pronto, e desligar em segundos quando der errado.
-Depois para de falar.
+**O deploy entrega código. A flag controla a funcionalidade.**
+
+[click] **Entregue em partes pequenas, antes de ficar pronto. Desligue em segundos, quando der errado.**
 -->
 
 ---
@@ -952,5 +1175,9 @@ class: title-slide
 </div>
 
 <!--
-Abre a conversa. Os exemplos do repositório servem de ponto de partida: cada um tem um tutorial no README.
+**Vamos conversar.**
+
+**O que você gostaria de poder desligar sem um deploy?**
+
+O artigo e o repositório estão aqui na tela. Cada exemplo do repositório tem um tutorial no README.
 -->
