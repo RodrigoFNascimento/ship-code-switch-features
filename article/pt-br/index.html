@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ship Code, Switch Features · Rodrigo Nascimento</title>
-  <meta name="description" content="TODO: resumo da palestra em uma frase.">
+  <title>Entregue código, controle funcionalidades · Rodrigo Nascimento</title>
+  <meta name="description" content="Como feature flags separam o deploy do código do lançamento da funcionalidade: entregue antes de ficar pronto e desligue um endpoint em segundos. Com exemplos em .NET.">
   <link rel="alternate" hreflang="en" href="../en/">
   <link rel="alternate" hreflang="pt-BR" href="../pt-br/">
 
@@ -26,17 +26,150 @@
 
 <main>
   <header class="hero">
-    <h1>Ship Code, Switch Features</h1>
-    <p class="lead">TODO: a mensagem principal em uma frase.</p>
+    <h1>Entregue código, controle funcionalidades</h1>
+    <p class="lead">Faça o merge de uma funcionalidade antes de ela ficar pronta e desligue em segundos quando der errado, sem deploy.</p>
     <div class="meta">
       <a class="btn" href="../slides/">▶ Slides</a>
       <a class="btn ghost" href="https://github.com/RodrigoFNascimento/ship-code-switch-features">Código</a>
-      <span>· dez. de 2026 · X min de leitura</span>
+      <span>· dez. de 2026 · 8 min de leitura</span>
     </div>
   </header>
 
   <!-- content:start -->
-  <p>TODO: o artigo. Veja .claude/skills/talk/phases/5-article.md.</p>
+  <p>Um parceiro novo quer mandar pedidos para a sua API. Você cria o <code>POST /partner/orders</code> em uma branch: validação, mapeamento, persistência, notificações. São dois meses de trabalho. Só que o contrato ainda não foi assinado, e a branch espera mais dois.</p>
+  <p>Enquanto isso, a <code>main</code> continua andando. No dia do merge aparecem conflitos em arquivos que você nem tocou, um pull request que ninguém consegue revisar de verdade e quatro meses de trabalho saindo em um deploy só.</p>
+
+  <h2>Quanto maior o deploy, maior o estrago</h2>
+  <p>Imagine que esse deploy também leva uma correção no login e um relatório mais rápido. O endpoint do parceiro quebra, o deploy inteiro é desfeito, e as duas mudanças que funcionavam voltam junto. Quem criou uma branch a partir da <code>main</code> nesse meio-tempo agora carrega commits que não existem mais lá.</p>
+  <p>Deploys pequenos quebram menos e, quando um quebra, você sabe o que foi. Mas fica uma pergunta: como entregar uma funcionalidade pela metade?</p>
+
+  <h2>Uma configuração resolve metade do problema</h2>
+  <p>A primeira resposta é um <code>bool</code> no <code>appsettings.json</code>:</p>
+  <!-- snippet: 01-hand-rolled-flag/src/HandRolledFlag/appsettings.json -->
+  <p>Com <code>PartnerOrdersReleased</code> em <code>false</code>, o endpoint inacabado pode passar pelo merge e ir para produção desligado. A branch não precisa mais esperar. (O segundo valor entra na história mais adiante.)</p>
+  <p>O problema começa no dia em que o contrato é assinado. O valor viaja junto com o código, então ligar o endpoint é outro deploy. Se algo der errado, desligar é mais um.</p>
+  <p>Vale separar duas coisas que parecem iguais em um arquivo de configuração:</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Configuração</h3>
+      <p>Muda <strong>com o deploy</strong>. Descreve o ambiente: SSL, proxy, endereço do banco.</p>
+    </div>
+    <div class="card accent">
+      <h3>Flag</h3>
+      <p>Muda <strong>com a aplicação rodando</strong>. Descreve uma decisão: estamos recebendo pedidos do parceiro?</p>
+    </div>
+  </div>
+  <p>Se a mudança <em>deve</em> passar por um deploy, é configuração, e o <code>appsettings.json</code> é o lugar certo para ela.</p>
+
+  <h2>Deploy não é release</h2>
+  <p>Fazer deploy é colocar código nos servidores. Fazer release é colocar uma funcionalidade na mão de quem usa. São duas decisões, e uma flag permite tomar cada uma no seu momento.</p>
+  <p>Veja a mesma história desse jeito. A validação entra na <code>main</code> e vai para produção em um deploy pequeno, só dela. Mapeamento, persistência e notificações vêm em seguida, cada parte com a sua revisão. Durante todo esse tempo a flag está desligada, e o endpoint responde <code>404</code>, como se não existisse. Quando o contrato é assinado, alguém liga a flag, e o próximo pedido recebe <code>202 Accepted</code>. Não existe dia do merge.</p>
+  <p>Uma flag não esconde tudo. Uma mudança no banco de dados afeta todo mundo, com a flag ligada ou não, e uma mudança no contrato público da API também. Cada deploy pequeno ainda precisa ser compatível com o anterior.</p>
+
+  <h2>Um lugar só confere as flags</h2>
+  <p>Uma flag precisa de muito pouco código. Esta foi escrita à mão:</p>
+  <!-- snippet: 01-hand-rolled-flag/src/HandRolledFlag/FeatureFlags.cs#ConfigurationFeatureFlags -->
+  <p>Duas escolhas importam aqui. O valor é lido a cada requisição, então pode mudar com a aplicação rodando. E uma flag que ninguém configurou está desligada, então esquecer uma flag nunca expõe uma funcionalidade.</p>
+  <p>O endpoint só diz de quais flags precisa:</p>
+  <!-- snippet: 01-hand-rolled-flag/src/HandRolledFlag/PartnerOrders.cs#MapPartnerOrders -->
+  <p>Um middleware pequeno confere as flags antes de o endpoint rodar, e por isso o código que trata o pedido não tem nenhum <code>if</code> sobre flags. Tirar a flag depois é apagar uma linha.</p>
+  <p>O caminho desligado também é um caminho e, até o dia do release, é ele que roda em produção. Por isso ele tem o próprio teste:</p>
+  <!-- snippet: 01-hand-rolled-flag/tests/HandRolledFlag.Tests/PartnerOrdersTests.cs#Unreleased_endpoint_looks_like_it_does_not_exist -->
+  <p>Em .NET, você não precisa manter esse código por conta própria. A biblioteca <a href="https://github.com/RodrigoFNascimento/ship-code-switch-features/tree/main/examples/02-feature-management"><code>Microsoft.FeatureManagement</code></a> troca o middleware por <code>.WithFeatureGate(ReleaseFlag)</code>, e a ideia continua a mesma.</p>
+
+  <h2>O valor da flag mora fora do deploy</h2>
+  <p>Ler a flag a cada requisição só compensa se alguma coisa puder mudar o valor. Para isso, ele precisa ficar em uma central, como um serviço de configuração ou um serviço de flags:</p>
+  <figure class="diagram">
+    <pre class="mermaid">
+flowchart LR
+  person["Pessoa&lt;br/&gt;decide"] --> screen["Tela&lt;br/&gt;liga e desliga"]
+  screen --> store["Central&lt;br/&gt;guarda o valor"]
+  store --> app["Aplicação&lt;br/&gt;guarda uma cópia"]
+  app --> request["Requisição&lt;br/&gt;202 ou 404"]
+  style store stroke:#7c9cff,stroke-width:3px
+    </pre>
+    <figcaption>A aplicação não sabe quem mudou o valor, nem de onde.</figcaption>
+  </figure>
+  <p>A aplicação guarda uma cópia para não depender da rede a cada requisição. A cópia também ajuda quando a central cai: a aplicação pode usar o último valor que conhece ou um padrão seguro. Decida antes qual dos dois.</p>
+  <p>Este teste sobe a aplicação uma vez só e muda a flag duas vezes. Cada requisição enxerga o valor novo, sem reiniciar e sem deploy:</p>
+  <!-- snippet: 02-feature-management/tests/LibraryFlag.Tests/RuntimeSwitchTests.cs#Flag_changes_while_the_app_is_running -->
+  <p>Apps de celular têm um bom motivo para trabalhar assim: uma versão nova espera a loja aprovar e o usuário atualizar. Ligar uma funcionalidade que já está instalada não espera nenhum dos dois.</p>
+
+  <h2>Sábado, 23:40</h2>
+  <p>O endpoint está no ar, e o parceiro está feliz. Até que, no fim da noite de um sábado, milhares de pedidos falsos começam a chegar em <code>POST /partner/orders</code>. O limite de requisições por cliente não segurou, e o firewall também não. Só resta desligar o endpoint.</p>
+  <p>Se o valor viaja junto com o código, isso significa acordar um desenvolvedor, fazer um commit, esperar o pipeline, as aprovações e o deploy, com o ataque acontecendo o tempo todo. Se o valor mora fora do deploy, significa desligar uma flag.</p>
+  <p>Essa flag já estava no código desde o começo: <code>PartnerOrdersAccepting</code>, a segunda do endpoint. Ela é um <em>kill switch</em>, um botão de emergência: uma flag que só existe para desligar alguma coisa quando for preciso. No código as duas são parecidas, mas têm vidas diferentes:</p>
+  <table>
+    <thead><tr><th></th><th>Flag de release</th><th>Kill switch</th></tr></thead>
+    <tbody>
+      <tr><td>Para que serve</td><td>Esconde o que não está pronto</td><td>Desliga numa emergência</td></tr>
+      <tr><td>Quanto vive</td><td>Semanas, e depois é apagada</td><td>Enquanto o endpoint viver</td></tr>
+      <tr><td>Quem muda</td><td>O time, no lançamento</td><td>Quem está cuidando da emergência</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Decida o que “desligada” significa antes de precisar</h2>
+  <p>Com a funcionalidade desligada, a API ainda precisa responder alguma coisa. Existem pelo menos quatro opções:</p>
+  <ul>
+    <li><strong><code>404 Not Found</code>.</strong> Natural para o que ainda não foi lançado. Em um ataque, conta menos ao atacante, mas quem chama pode achar que o endpoint acabou de vez.</li>
+    <li><strong><code>503 Service Unavailable</code>.</strong> Avisa que é temporário, e o cabeçalho <code>Retry-After</code> pode dizer quando tentar de novo. O monitoramento também vê.</li>
+    <li><strong>O comportamento antigo.</strong> Quando a flag protege uma versão nova de algo que já existia, “desligada” pode significar que a versão anterior responde. Quem chama nem percebe.</li>
+    <li><strong>Uma resposta parcial.</strong> O endpoint responde sem a parte desligada.</li>
+  </ul>
+  <p>O exemplo usa <code>404</code> na flag de release e <code>503</code> no kill switch, mas a escolha pode ser diferente para cada flag. Qual você prefere para a sua API? É mais fácil responder em um dia de semana do que no sábado à noite.</p>
+
+  <h2>Desligar não precisa depender de um desenvolvedor</h2>
+  <p>Com o valor fora do deploy, quem desliga o endpoint pode ser a pessoa de plantão na segurança. Ela abre uma tela, desliga, e ninguém telefona para um desenvolvedor.</p>
+  <p>Essa tela pode vir com um serviço de flags, que costuma ter permissões e histórico, embora o que está incluído varie de serviço para serviço e de plano para plano. É mais um serviço para pagar ou hospedar. Ou pode ser uma página interna pequena, feita pelo seu time: ela faz só o que é preciso, mas login, permissões e histórico ficam por conta dele.</p>
+  <p>Nos dois casos, a tela precisa fazer sentido para quem nunca viu o código. Para cada flag, ela deve responder a quatro perguntas:</p>
+  <ul>
+    <li>O que esta flag controla? “Receber pedidos do parceiro”, e não <code>PartnerOrdersAccepting</code>.</li>
+    <li>O que acontece se eu desligar?</li>
+    <li>Quem responde por ela?</li>
+    <li>Quem mexeu por último, e quando?</li>
+  </ul>
+
+  <h2>Quatro condições para uma flag segura</h2>
+  <p>Uma tela torna fácil desligar. Estas condições tornam seguro.</p>
+
+  <h3>1. Permissão e histórico</h3>
+  <p>É preciso controlar quem pode mudar cada flag e registrar cada mudança. Isso não é um jeito de fugir da aprovação do deploy. A flag tem a aprovação dela, do tamanho do que ela consegue fazer: uma pessoa autorizada para desligar um endpoint em uma emergência, talvez duas para algo mais arriscado.</p>
+
+  <h3>2. Um significado só, para sempre</h3>
+  <p>Em 1º de agosto de 2012, a corretora americana Knight Capital fez deploy de um código novo que reaproveitava uma flag antiga. Essa flag ligava uma função que ninguém usava desde 2003, e o código da função ainda estava lá. Um dos oito servidores ficou sem o código novo, e ninguém conferiu.</p>
+  <p>Quando a flag foi ligada, aquele servidor rodou a função antiga. Em cerca de 45 minutos, foram mais de 4 milhões de operações, e a Knight perdeu <strong>mais de 460 milhões de dólares</strong>.<sup><a href="#ref-sec">[1]</a></sup></p>
+  <p>O deploy incompleto foi metade da causa. A outra metade foi uma flag que mudou de significado e um código morto que ninguém apagou.</p>
+
+  <h3>3. O caminho desligado é testado</h3>
+  <p>Uma emergência é um péssimo momento para descobrir o que o kill switch faz. Teste esse caminho como qualquer outro.</p>
+
+  <h3>4. Flag de release tem data para sair</h3>
+  <p>Uma flag de release que continua lá depois do lançamento é código morto esperando o seu próprio sábado. Por isso, neste exemplo ela não pode ser declarada sem uma data. Já o kill switch, que foi feito para ficar, tem um dono:</p>
+  <!-- snippet: 03-flag-expiry/src/FlagExpiry/Flags.cs#Flags -->
+  <p>E um teste faz o build falhar quando a data passa:</p>
+  <!-- snippet: 03-flag-expiry/tests/FlagExpiry.Tests/FlagExpiryTests.cs#No_release_flag_is_overdue -->
+  <p>Apagar a flag e mudar a data são duas saídas válidas. Qualquer uma delas é uma decisão revisada, não um esquecimento.</p>
+
+  <h2>Nem toda mudança precisa de uma flag</h2>
+  <p>Toda flag tem um custo: mais um caminho para testar, mais uma coisa para apagar. Dispense a flag quando:</p>
+  <ul>
+    <li>a mudança cabe em uma branch curta;</li>
+    <li>o valor só precisa mudar com um deploy;</li>
+    <li>o deploy já é rápido e barato o bastante.</li>
+  </ul>
+  <p>“Ainda não precisamos de flags” é uma resposta válida.</p>
+
+  <p>Para o endpoint do parceiro, valeu a pena. A funcionalidade não esperou em uma branch. Esperou na <code>main</code>, desligada. E no sábado, às 23:40, o telefone não tocou.</p>
+
+  <blockquote class="takeaway">O deploy entrega código; a flag controla a funcionalidade. Separando os dois, você entrega em partes pequenas, antes de ficar pronto, e desliga em segundos, quando der errado.</blockquote>
+
+  <h2>Referências</h2>
+  <ol>
+    <li id="ref-sec">U.S. Securities and Exchange Commission (SEC), <a href="https://www.sec.gov/litigation/admin/2013/34-70694.pdf">In the Matter of Knight Capital Americas LLC</a>, Release No. 34-70694, 16 de outubro de 2013 (em inglês).</li>
+    <li>Microsoft, <a href="https://learn.microsoft.com/en-us/azure/azure-app-configuration/feature-management-dotnet-reference">.NET feature management</a> (em inglês).</li>
+    <li>Pete Hodgson, <a href="https://martinfowler.com/articles/feature-toggles.html">Feature Toggles (aka Feature Flags)</a>, sobre os tipos de flags e quanto tempo cada um deve viver (em inglês).</li>
+  </ol>
+  <p>Todo o código está na <a href="https://github.com/RodrigoFNascimento/ship-code-switch-features/tree/main/examples">pasta de exemplos</a>, e cada exemplo tem um tutorial no README (em inglês).</p>
   <!-- content:end -->
 </main>
 
