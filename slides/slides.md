@@ -350,7 +350,7 @@ Uma ressalva rápida, para quem já pensou nisso. Mudança de banco não fica at
 
 <div v-click>
 
-<<< @/../examples/01-hand-rolled-flag/src/HandRolledFlag/FeatureFlags.cs#ConfigurationFeatureFlags cs {all|3,5-6|4}
+<<< @/../examples/01-hand-rolled-flag/src/HandRolledFlag/FeatureFlags.cs#ConfigurationFeatureFlags cs {all|3,5-6|4,6}
 
 </div>
 
