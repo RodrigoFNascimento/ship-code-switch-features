@@ -395,7 +395,7 @@ Se perguntarem por que não um endpoint filter: ele roda depois de ler o corpo. 
 
 ---
 
-# Desligado também é um caminho. Teste.
+# Teste também com a flag desligada
 
 <<< @/../examples/01-hand-rolled-flag/tests/HandRolledFlag.Tests/PartnerOrdersTests.cs#Released_endpoint_accepts_orders cs
 
@@ -430,7 +430,7 @@ Se o tempo estiver curto, encurtar aqui e no próximo slide, nunca nos testes.
 
 ---
 
-# Liga e desliga sem reiniciar
+# A flag muda sem reiniciar a aplicação
 
 <<< @/../examples/02-feature-management/tests/LibraryFlag.Tests/RuntimeSwitchTests.cs#Flag_changes_while_the_app_is_running cs {4-6|8|10-11|13-14}
 
@@ -444,7 +444,7 @@ Quem torna isso possível não é a biblioteca. O feito à mão também lê o va
 
 ---
 
-# O valor mora fora do deploy
+# O valor da flag mora fora do deploy
 
 <div class="flex items-stretch gap-2 mt-8">
 <div class="card flex-1">
@@ -534,7 +534,7 @@ O rate limiting, que é um limite de requisições por cliente, não segurou. O 
 
 ---
 
-# Quem consegue desligar?
+# Quem consegue desligar o endpoint?
 
 <div class="cols">
 <div class="card">
@@ -748,7 +748,7 @@ Pronta ou nossa, a tela é para quem está de plantão e nunca viu o código. Es
 
 ---
 
-# Quatro condições para ser seguro
+# Quatro condições para uma flag segura
 
 <v-clicks>
 
