@@ -871,7 +871,9 @@ Um teste procura flags de release vencidas. Achou, o build falha.
 
 ---
 
-# Quando não vale a pena
+# Nem toda mudança precisa de uma flag
+
+<p class="lead">Dispense a flag quando:</p>
 
 <v-clicks>
 
@@ -881,14 +883,14 @@ Um teste procura flags de release vencidas. Achou, o build falha.
 
 </v-clicks>
 
-<p v-click class="lead big !mt-8">"Ainda não precisamos disso" é uma resposta <em>válida</em>.</p>
+<p v-click class="lead big !mt-8">"Ainda não precisamos de flags" é uma resposta <em>válida</em>.</p>
 
 <!--
-Flag tem custo: mais um caminho para testar, mais uma coisa para apagar.
+Mudando de assunto: chega de data para sair. Agora, quando nem criar a flag. Toda flag tem custo: mais um caminho para testar, mais uma coisa para apagar.
 [click] A mudança cabe numa branch de um ou dois dias? Não precisa.
 [click] SSL, proxy: configuração. Não precisa.
 [click] Se fazer deploy já é rápido e barato, talvez não precise.
-[click] "Ainda não precisamos disso" é uma resposta válida.
+[click] "Ainda não precisamos de flags" é uma resposta válida.
 Transição: "Então vamos voltar para onde a gente começou."
 -->
 
