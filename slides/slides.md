@@ -344,20 +344,24 @@ Uma ressalva rápida, para quem já pensou nisso. Mudança de banco não fica at
 
 ---
 
-# Uma pergunta, feita toda vez
+# Uma pergunta, a cada requisição
+
+<p class="lead big !mb-2">"Essa flag está <em>ligada</em>?"</p>
 
 <<< @/../examples/01-hand-rolled-flag/src/HandRolledFlag/FeatureFlags.cs#IFeatureFlags cs
 
-<div v-click>
+<div v-click="1">
 
-<<< @/../examples/01-hand-rolled-flag/src/HandRolledFlag/FeatureFlags.cs#ConfigurationFeatureFlags cs {all|3,5-6|4,6}
+<p class="lead !mt-3 !mb-2">A resposta vem da configuração:</p>
+
+<<< @/../examples/01-hand-rolled-flag/src/HandRolledFlag/FeatureFlags.cs#ConfigurationFeatureFlags cs {all|3,5-6|4,6}{at:2}
 
 </div>
 
 <!--
 Uma flag feita à mão, sem biblioteca. A aplicação só sabe fazer uma pergunta: essa flag está ligada?
 [click] A resposta vem da configuração do .NET.
-[click] O detalhe que importa: lê toda vez. Se guardasse o valor num campo, só mudaria reiniciando.
+[click] O detalhe que importa: lê de novo a cada requisição. Se guardasse o valor num campo, só mudaria reiniciando.
 [click] E flag que ninguém configurou está desligada. Esquecer uma flag nunca expõe uma funcionalidade.
 -->
 
