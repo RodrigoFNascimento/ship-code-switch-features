@@ -299,9 +299,9 @@ Liga a flag
 </div>
 </div>
 
-<div class="grid grid-cols-5 gap-3 mt-4">
-<p class="lead col-span-4">Flag desligada: <code>404</code>, como se não existisse</p>
-<p v-click="2" class="lead"><code>202</code></p>
+<div class="grid grid-cols-5 gap-3 mt-3 text-center">
+<div class="card !py-2 col-span-4">Flag <b>desligada</b>: responde <code>404</code>, como se não existisse</div>
+<div v-click="2" class="card card-accent !py-2 !px-2"><b>Ligada</b>: <code>202</code></div>
 </div>
 
 <p v-click="3" class="lead big !mt-6">Não existe dia do merge.</p>
@@ -309,7 +309,7 @@ Liga a flag
 <!--
 A mesma história do começo, de outro jeito. A primeira parte, a validação, entra na main e vai para produção. A flag está desligada: quem chamar o endpoint recebe 404, como se ele não existisse.
 [click] As outras partes, do mesmo jeito. Cada uma pequena, cada uma revisada, cada uma em produção.
-[click] O contrato foi assinado. Alguém liga a flag, e o endpoint passa a aceitar pedidos. Nenhum deploy.
+[click] O contrato foi assinado. Alguém liga a flag, e o endpoint passa a responder 202: pedido aceito. Nenhum deploy.
 [click] Não existe dia do merge.
 -->
 
